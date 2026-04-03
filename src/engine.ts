@@ -1,5 +1,55 @@
 import { COURSE_DATASET, GOAL_TOPIC_MAP } from './data';
 import { AssessmentResult, LearningPath, PathTopic, PathWeek, Course } from './types';
+import { generateAILearningPath as aiGenerator } from './ai';
+
+export async function generateLearningPathAI(
+  goal: string,
+  timelineWeeks: number,
+  dailyHours: number,
+  assessment: AssessmentResult
+): Promise<LearningPath> {
+  try {
+    return await aiGenerator(goal, timelineWeeks, dailyHours, assessment, COURSE_DATASET);
+  } catch (error) {
+    console.error("AI Path Generation Failed, falling back to deterministic:", error);
+    return generateLearningPath(goal, timelineWeeks, dailyHours, assessment);
+  }
+}
+
+export async function replanPath(
+  currentPath: LearningPath,
+  failedTopic: PathTopic,
+  assessment: AssessmentResult
+): Promise<LearningPath> {
+  // Simple logic for now: move failed topic to next week and re-run AI or deterministic logic
+  // Real implementation would call Gemini for strategic re-paving
+  console.log("Replanning path due to failure in:", failedTopic.title);
+  
+  // For the hackathon demo, we'll simulate a 'recovery' inject
+  const updatedWeeks = [...currentPath.weeks];
+  const currentWeekIdx = updatedWeeks.findIndex(w => w.topics.some(t => t.course_id === failedTopic.course_id));
+  
+  if (currentWeekIdx !== -1) {
+    const recoveryTopic: PathTopic = {
+       ...failedTopic,
+       title: `RECOVERY: ${failedTopic.title} Foundations`,
+       day_range: "Immediate",
+       explanation: {
+         ...failedTopic.explanation,
+         ai_message: "We've added some foundational material to help you master this concept."
+       }
+    };
+    
+    updatedWeeks[currentWeekIdx].topics.unshift(recoveryTopic);
+  }
+
+  return {
+    ...currentPath,
+    generated_at: new Date().toISOString(),
+    weeks: updatedWeeks,
+    adaptation_log: [...currentPath.adaptation_log, { type: 'failure_recovery', topic: failedTopic.title, timestamp: new Date().toISOString() }]
+  };
+}
 
 export function generateLearningPath(
   goal: string,

@@ -83,3 +83,21 @@ export interface ProgressData {
   topic_history: any[];
   percentile_rank: number;
 }
+
+export interface AIContent {
+  topic: string;
+  summary: string;
+  key_concepts: string[];
+  lesson_body: string;
+  external_resource_tip: string;
+}
+
+export interface AIQuiz {
+  topic: string;
+  questions: {
+    question: string;
+    options: string[];
+    correctIndex: number;
+    explanation: string;
+  }[];
+}
