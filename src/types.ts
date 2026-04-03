@@ -25,16 +25,23 @@ export interface Explanation {
 
 export interface PathTopic {
   day_range: string;
+  date?: string; // Specific date for this topic
+  start_time?: string;
+  end_time?: string;
   course_id: string;
+  goal_id?: string; // To differentiate between multiple goals
   title: string;
   topic: string;
   duration_hrs: number;
   type: string;
   provider: string;
   url: string;
+  resources: string[]; // Recommended study resources
   explanation: Explanation;
   status: 'not_started' | 'in_progress' | 'completed';
   quiz_score: number | null;
+  mastery_quiz_score: number | null; // Score from mastery quiz on completion
+  mastery_weaknesses: string[]; // Weak areas from mastery quiz
 }
 
 export interface PathWeek {
@@ -46,10 +53,13 @@ export interface PathWeek {
 
 export interface LearningPath {
   user_id: string;
-  goal: string;
+  goals: string[]; // Support multiple goals
   total_weeks: number;
   daily_hours: number;
   total_hours_avail: number;
+  start_date?: string;
+  end_date?: string;
+  leaves?: string[]; // Array of dates marked as leave
   generated_at: string;
   weeks: PathWeek[];
   adaptation_log: any[];
@@ -82,4 +92,5 @@ export interface ProgressData {
   badges_earned: any[];
   topic_history: any[];
   percentile_rank: number;
+  daily_history: { date: string; hours: number }[];
 }
