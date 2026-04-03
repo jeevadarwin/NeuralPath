@@ -65,10 +65,11 @@ Vibe Coding Competition — focused on building interactive and intelligent user
 
 ---
 
-## 👨‍💻 Author
+## 👨‍💻 Authors
 
-jeeva darwin 
-hari krishnan
+- **Jeeva Darwin**
+- **Hari Krishnan**
+
 ---
 
 ⭐ Star this repo if you like the idea!
